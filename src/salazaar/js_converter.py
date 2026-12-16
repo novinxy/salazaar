@@ -897,7 +897,7 @@ class JsConverter:
         return ast.JoinedStr(values=joined_str)
 
     def visit_NewExpression(self, node: dict):
-        if node["callee"]["name"] == "RegExp" and self.unsafe_fixes:
+        if node["callee"].get("name") == "RegExp" and self.unsafe_fixes:
             self.add_import("re")
 
             regexp_value = self.visit(node["arguments"][0])
