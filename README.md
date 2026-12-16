@@ -105,6 +105,8 @@ If you are interested in this project feel free  to contribute! Please open issu
 
 
 
-## License
+## License<a id="license"></a>
 
-MIT License. See [LICENSE](./LICENSE) for details.
+This repository is licensed under the [MIT License](https://github.com/novinxy/salazaar/blob/main/LICENSE)
+
+
