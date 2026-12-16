@@ -100,6 +100,10 @@ class JsConverter:
         comments = self.get_comments(node)
 
         res = visit_impl(node)
+        if isinstance(res, (ast.expr, RawString)):
+            # Comments can't live inside an expression, so move them above the enclosing statement.
+            self.prepend_to_parent(*comments)
+            return res
         if isinstance(res, list):
             return comments + res
         return comments + [res]
@@ -116,18 +120,18 @@ class JsConverter:
         return Empty()
 
     def visit_Program(self, node: dict) -> ast.Module:
-        nodes = [self.visit(n) for n in node["body"]]
         body = []
 
-        for node in nodes:
-            if node is None:
+        for stmt in node["body"]:
+            stmt = self.visit(stmt)
+            if stmt is None:
                 continue
 
-            if not isinstance(node, list):
-                node = [node]
+            if not isinstance(stmt, list):
+                stmt = [stmt]
 
             self.prepend_from_child(body)
-            body += node
+            body += stmt
 
         body = [ast.Import(names=[ast.alias(i)]) for i in self.imports] + body
         return ast.Module(body=body, type_ignores=[])
@@ -869,7 +873,10 @@ class JsConverter:
         )
 
     def visit_ClassBody(self, node: dict):
-        class_body = [self.visit(n) for n in node["body"]]
+        class_body = []
+        for n in node["body"]:
+            member = self.visit(n)
+            class_body += member if isinstance(member, list) else [member]
 
         if class_body == []:
             class_body += [ast.Expr(ast.Constant(value=Ellipsis))]

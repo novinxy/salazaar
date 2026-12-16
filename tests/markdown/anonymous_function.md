@@ -37,3 +37,29 @@ Python:
 ```py
 squares = numbers.map(lambda x, y: ...)
 ```
+
+
+## Test case: function with comment inside
+JavaScript:
+```js
+Call(function()
+{
+  Click()
+  // Super comment
+  Wait()
+
+}, 
+// comment about data
+startupFromNoahCounterName);
+
+```
+
+Python:
+```py
+def local_anonymous_func():
+    Click()
+    # Super comment
+    Wait()
+# comment about data
+Call(local_anonymous_func, startupFromNoahCounterName)
+```
