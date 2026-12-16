@@ -6,6 +6,8 @@
 
 Main goal is to help you migrate legacy, untyped JS projects into the modern Python ecosystem as smoothly as possible.
 
+salazaar requires Python 3.11 or newer. CI tests Python 3.11, 3.12, 3.13, 3.14, and 3.15.
+
 ---
 
 ## Features
@@ -86,6 +88,18 @@ Here is currently implemented list of JavaScript functions converted
 
 
 ## Contributing
+
+Run the test suite on all supported Python versions using [uv](https://docs.astral.sh/uv/):
+
+```bash
+uv python install 3.11 3.12 3.13 3.14 3.15
+uv run --no-project python scripts/test_python_versions.py
+```
+
+The runner uses isolated environments and locked dependencies, displays deprecation
+warnings, and exits unsuccessfully if any version fails. Tests run sequentially
+because the suite regenerates test files in a shared directory. To test one version,
+append `--python 3.11` (repeatable).
 
 If you are interested in this project feel free  to contribute! Please open issues for bugs or feature requests, and submit pull requests to help improve salazaar.
 
