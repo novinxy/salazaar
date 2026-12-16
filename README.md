@@ -99,7 +99,7 @@ uv run --no-project python scripts/test_python_versions.py
 The runner uses isolated environments and locked dependencies, displays deprecation
 warnings, and exits unsuccessfully if any version fails. Tests run sequentially
 because the suite regenerates test files in a shared directory. To test one version,
-append `--python 3.11` (repeatable).
+append `--python 3.11`
 
 If you are interested in this project feel free  to contribute! Please open issues for bugs or feature requests, and submit pull requests to help improve salazaar.
 
