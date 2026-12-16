@@ -30,3 +30,36 @@ while i < 5:
     result += i
 
 ```
+
+### Test case: while loop real example
+JavaScript:
+```js
+var factory = new Factory()
+var Values = []
+var result
+while ((result = factory.get()) != null)
+    Values.push(result[2])
+```
+
+Python:
+```py
+factory = Factory()
+Values = []
+result = None
+while (result := factory.get()) is not None:
+    Values.append(result[2])
+```
+
+## Test case: while loop with assignment as condition
+JavaScript:
+```js
+while (line = reader.readLine()) {
+    lines.push(line)
+}
+```
+
+Python:
+```py
+while (line := reader.readLine()):
+    lines.append(line)
+```
