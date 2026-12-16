@@ -1,14 +1,25 @@
+import ast
+import itertools
+import keyword
 import re
 from typing import Any
 
-import itertools
-import ast
-
-from salazaar.extra_types import Empty, RawString, Comment
+from salazaar.extra_types import Comment, Empty, RawString
 
 
 def is_typeof(node: dict):
     return node["type"] == "UnaryExpression" and node["operator"] == "typeof"
+
+
+def is_keyword_getattr(node: ast.AST):
+    return (
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id == "getattr"
+        and len(node.args) == 2
+        and isinstance(node.args[1], ast.Constant)
+        and keyword.iskeyword(node.args[1].value)
+    )
 
 
 def is_null(node: dict):
@@ -499,14 +510,22 @@ class JsConverter:
 
     def visit_AssignmentExpression(self, node: dict):
         operator_ = operators.get(node["operator"], None)
+        target = self.visit(node["left"])
+
+        if is_keyword_getattr(target):
+            value = self.visit(node["right"])
+            if operator_ is not None:
+                value = ast.BinOp(left=target, op=operator_, right=value)
+            return ast.Expr(ast.Call(func=ast.Name(id="setattr"), args=[*target.args, value], keywords=[]))
+
         if operator_ is not None:
             return ast.AugAssign(
-                target=self.visit(node["left"]),
+                target=target,
                 op=operator_,
                 value=self.visit(node["right"]),
             )
 
-        targets = [self.visit(node["left"])]
+        targets = [target]
         rhs = node["right"]
 
         while rhs["type"] == "AssignmentExpression":
@@ -671,6 +690,12 @@ class JsConverter:
         if node["property"]["name"] == "length" and self.unsafe_fixes:
             params = [self.visit(node["object"])]
             return ast.Call(func=ast.Name(id="len"), args=params, keywords=[])
+
+        if keyword.iskeyword(node["property"]["name"]):
+            # `obj.None` is a syntax error in Python, but JS (e.g. TestComplete NameMapping aliases) allows such names.
+            return ast.Call(
+                func=ast.Name(id="getattr"), args=[value, ast.Constant(value=node["property"]["name"])], keywords=[]
+            )
 
         return ast.Attribute(value=value, attr=node["property"]["name"])
 
