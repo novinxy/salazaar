@@ -86,13 +86,86 @@ Python:
 ```py
 # simple comment
 value = 'hello'
+
 # function hello
 # returns "hello"
-
 def hello():
     if True:
         # nested comment
         console.log('hello')
     # inner comment
     return 'Hello'
+```
+
+## Test case: multiple functions and comments stick to functions
+JavaScript:
+```js
+/* function hello
+returns "hello" */
+function hello() {
+    return "Hello"
+}
+
+/* function world
+returns "world" */
+function world() {
+    return "world"
+}
+
+```
+
+Python:
+```py
+# function hello
+# returns "hello"
+def hello():
+    return 'Hello'
+
+# function world
+# returns "world"
+def world():
+    return 'world'
+```
+
+## Test case: comment inside call arguments
+JavaScript:
+```js
+First();
+Second(a,
+  // about b
+  b);
+```
+
+Python:
+```py
+First()
+# about b
+Second(a, b)
+```
+
+## Test case: comments stick to class and methods
+JavaScript:
+```js
+var a = 1
+// about Foo
+class Foo {
+  // about bar
+  bar() { return 1 }
+  baz() { return 2 }
+}
+```
+
+Python:
+```py
+a = 1
+
+# about Foo
+class Foo:
+
+    # about bar
+    def bar(self):
+        return 1
+
+    def baz(self):
+        return 2
 ```
