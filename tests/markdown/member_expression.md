@@ -243,3 +243,48 @@ Python:
 ```py
 handlers[0].append(1)
 ```
+
+## Test case: member is called None
+```js
+Data.None.Call()
+```
+
+Python:
+```py
+getattr(Data, 'None').Call()
+```
+
+## Test case: member is called None in hierarchy
+JavaScript:
+```js
+var isSelected = !App.StyleRight.None.IsSelected
+```
+
+Python:
+```py
+isSelected = not getattr(App.StyleRight, 'None').IsSelected
+```
+
+## Test case: member named as python keyword
+JavaScript:
+```js
+obj.class.from.Value()
+```
+
+Python:
+```py
+getattr(getattr(obj, 'class'), 'from').Value()
+```
+
+## Test case: assignment to member called None
+JavaScript:
+```js
+obj.None = 5
+obj.None += 1
+```
+
+Python:
+```py
+setattr(obj, 'None', 5)
+setattr(obj, 'None', getattr(obj, 'None') + 1)
+```
