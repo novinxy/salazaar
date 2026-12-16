@@ -200,7 +200,7 @@ class JsConverter:
             "String": "str",
         }
 
-        if name in mapping.keys():
+        if name in mapping:
             return ast.Name(id=mapping[name])
 
         return ast.Name(id=name)
@@ -319,21 +319,20 @@ class JsConverter:
                     )
                 return self.visit(callee["object"])
 
-            if callee["property"]["name"] == "sort":
-                if args:
-                    self.add_import("functools")
-                    return ast.Call(
-                        func=ast.Attribute(value=self.visit(callee["object"]), attr="sort"),
-                        keywords=[
-                            ast.keyword(
-                                arg="key",
-                                value=ast.Call(
-                                    func=ast.Attribute(value=ast.Name(id="functools"), attr="cmp_to_key"),
-                                    args=args,
-                                ),
-                            )
-                        ],
-                    )
+            if callee["property"]["name"] == "sort" and args:
+                self.add_import("functools")
+                return ast.Call(
+                    func=ast.Attribute(value=self.visit(callee["object"]), attr="sort"),
+                    keywords=[
+                        ast.keyword(
+                            arg="key",
+                            value=ast.Call(
+                                func=ast.Attribute(value=ast.Name(id="functools"), attr="cmp_to_key"),
+                                args=args,
+                            ),
+                        )
+                    ],
+                )
             # string/ RegExp functions
             if callee["property"]["name"] == "exec":
                 self.add_import("re")
@@ -449,7 +448,7 @@ class JsConverter:
         value = self.visit(rhs)
 
         if isinstance(value, list):
-            raise ValueError("Value on the assign shouldn't be list", value)
+            raise TypeError("Value on the assign shouldn't be list", value)
 
         return ast.Assign(targets=targets, value=value)
 
@@ -674,7 +673,7 @@ class JsConverter:
         else:
             body = self.visit(node_body["body"][0])
 
-        if isinstance(body, ast.Expr) or isinstance(body, ast.Return):
+        if isinstance(body, (ast.Expr, ast.Return)):
             body = body.value
 
         return ast.Lambda(
@@ -702,7 +701,7 @@ class JsConverter:
         if isinstance(body, list):
             body = body[0]
 
-        if isinstance(body, ast.Expr) or isinstance(body, ast.Return):
+        if isinstance(body, (ast.Expr, ast.Return)):
             body = body.value
 
         return ast.Lambda(
