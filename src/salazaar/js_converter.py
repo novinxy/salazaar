@@ -146,8 +146,15 @@ class JsConverter:
                 case "FunctionExpression" if len(assigned_value["body"]["body"]) > 1:
                     return ast.FunctionDef(
                         name=declaration["id"]["name"],
-                        args=ast.arguments(args=[ast.arg(p["name"]) for p in assigned_value["params"]]),
+                        args=ast.arguments(
+                            posonlyargs=[],
+                            args=[ast.arg(p["name"]) for p in assigned_value["params"]],
+                            kwonlyargs=[],
+                            kw_defaults=[],
+                            defaults=[],
+                        ),
                         body=self.visit(assigned_value["body"]),
+                        decorator_list=[],
                     )
                 case "ClassExpression":
                     bases = []
@@ -158,6 +165,8 @@ class JsConverter:
                         name=declaration["id"]["name"],
                         bases=bases,
                         body=self.visit(assigned_value["body"]),
+                        keywords=[],
+                        decorator_list=[],
                     )
                 case _:
                     value = self.visit(assigned_value)
@@ -277,34 +286,43 @@ class JsConverter:
         callee = node["callee"]
 
         if callee["type"] == "Super":
-            return ast.Call(func=ast.Attribute(value=ast.Call(func=ast.Name(id="super")), attr="__init__"))
+            return ast.Call(
+                func=ast.Attribute(value=ast.Call(func=ast.Name(id="super"), args=[], keywords=[]), attr="__init__"),
+                args=[],
+                keywords=[],
+            )
 
         if callee["type"] == "MemberExpression" and self.unsafe_fixes:
             # JSON functions
             if callee["object"].get("name") == "JSON":
                 if callee["property"]["name"] == "parse":
                     self.add_import("json")
-                    return ast.Call(func=ast.Attribute(value=ast.Name("json"), attr="loads"), args=args)
+                    return ast.Call(func=ast.Attribute(value=ast.Name("json"), attr="loads"), args=args, keywords=[])
 
                 if callee["property"]["name"] == "stringify":
                     self.add_import("json")
-                    return ast.Call(func=ast.Attribute(value=ast.Name("json"), attr="dumps"), args=args)
+                    return ast.Call(func=ast.Attribute(value=ast.Name("json"), attr="dumps"), args=args, keywords=[])
 
             # list operations
             if callee["property"]["name"] == "push":
                 if len(args) <= 1:
-                    return ast.Call(func=ast.Attribute(value=self.visit(callee["object"]), attr="append"), args=args)
+                    return ast.Call(
+                        func=ast.Attribute(value=self.visit(callee["object"]), attr="append"), args=args, keywords=[]
+                    )
 
                 return ast.Call(
                     func=ast.Attribute(value=self.visit(callee["object"]), attr="extend"),
                     args=[ast.List(elts=args)],
+                    keywords=[],
                 )
 
             if callee["property"]["name"] == "join":
                 join_char = ast.Constant(value="")
                 if args:
                     join_char = args[0]
-                return ast.Call(func=ast.Attribute(value=join_char, attr="join"), args=[self.visit(callee["object"])])
+                return ast.Call(
+                    func=ast.Attribute(value=join_char, attr="join"), args=[self.visit(callee["object"])], keywords=[]
+                )
 
             if callee["property"]["name"] == "slice":
                 if len(args) == 1:
@@ -323,12 +341,14 @@ class JsConverter:
                 self.add_import("functools")
                 return ast.Call(
                     func=ast.Attribute(value=self.visit(callee["object"]), attr="sort"),
+                    args=[],
                     keywords=[
                         ast.keyword(
                             arg="key",
                             value=ast.Call(
                                 func=ast.Attribute(value=ast.Name(id="functools"), attr="cmp_to_key"),
                                 args=args,
+                                keywords=[],
                             ),
                         )
                     ],
@@ -336,35 +356,54 @@ class JsConverter:
             # string/ RegExp functions
             if callee["property"]["name"] == "exec":
                 self.add_import("re")
-                return ast.Call(func=ast.Attribute(value=self.visit(callee["object"]), attr="search"), args=args)
+                return ast.Call(
+                    func=ast.Attribute(value=self.visit(callee["object"]), attr="search"), args=args, keywords=[]
+                )
 
             if callee["property"]["name"] == "test":
                 self.add_import("re")
                 return ast.Call(
                     func=ast.Name(id="bool"),
-                    args=[ast.Call(func=ast.Attribute(value=self.visit(callee["object"]), attr="search"), args=args)],
+                    args=[
+                        ast.Call(
+                            func=ast.Attribute(value=self.visit(callee["object"]), attr="search"),
+                            args=args,
+                            keywords=[],
+                        )
+                    ],
+                    keywords=[],
                 )
 
             if callee["property"]["name"] == "matchAll":
                 self.add_import("re")
-                return ast.Call(func=ast.Attribute(value=args[0], attr="finditer"), args=[self.visit(callee["object"])])
+                return ast.Call(
+                    func=ast.Attribute(value=args[0], attr="finditer"), args=[self.visit(callee["object"])], keywords=[]
+                )
 
             if callee["property"]["name"] == "match":
                 self.add_import("re")
-                return ast.Call(func=ast.Attribute(value=args[0], attr="findall"), args=[self.visit(callee["object"])])
+                return ast.Call(
+                    func=ast.Attribute(value=args[0], attr="findall"), args=[self.visit(callee["object"])], keywords=[]
+                )
 
             if callee["property"]["name"] == "trim":
-                return ast.Call(func=ast.Attribute(value=self.visit(callee["object"]), attr="strip"), args=args)
+                return ast.Call(
+                    func=ast.Attribute(value=self.visit(callee["object"]), attr="strip"), args=args, keywords=[]
+                )
 
             if callee["property"]["name"] == "split":
                 if len(args) == 2:
                     return ast.Subscript(
                         value=ast.Call(
-                            func=ast.Attribute(value=self.visit(callee["object"]), attr="split"), args=[args[0]]
+                            func=ast.Attribute(value=self.visit(callee["object"]), attr="split"),
+                            args=[args[0]],
+                            keywords=[],
                         ),
                         slice=ast.Slice(upper=args[1]),
                     )
-                return ast.Call(func=ast.Attribute(value=self.visit(callee["object"]), attr="split"), args=args)
+                return ast.Call(
+                    func=ast.Attribute(value=self.visit(callee["object"]), attr="split"), args=args, keywords=[]
+                )
 
             if callee["property"]["name"] == "substr":
                 if len(args) == 1:
@@ -391,14 +430,18 @@ class JsConverter:
                 )
 
             if callee["property"]["name"] == "toLowerCase":
-                return ast.Call(func=ast.Attribute(value=self.visit(callee["object"]), attr="lower"), args=[])
+                return ast.Call(
+                    func=ast.Attribute(value=self.visit(callee["object"]), attr="lower"), args=[], keywords=[]
+                )
 
             if callee["property"]["name"] == "toUpperCase":
-                return ast.Call(func=ast.Attribute(value=self.visit(callee["object"]), attr="upper"), args=[])
+                return ast.Call(
+                    func=ast.Attribute(value=self.visit(callee["object"]), attr="upper"), args=[], keywords=[]
+                )
 
             if callee["property"]["name"] == "toString":
                 params = [self.visit(callee["object"])]
-                return ast.Call(func=ast.Name(id="str"), args=params)
+                return ast.Call(func=ast.Name(id="str"), args=params, keywords=[])
 
             if callee["property"]["name"] == "concat":
 
@@ -587,7 +630,7 @@ class JsConverter:
             return ast.UnaryOp(op=op, operand=self.visit(node["argument"]))
 
         if node["operator"]:
-            return ast.Call(func=ast.Name(id="type"), args=[self.visit(node["argument"])])
+            return ast.Call(func=ast.Name(id="type"), args=[self.visit(node["argument"])], keywords=[])
 
     def visit_ArrayExpression(self, node: dict):
         elements = [self.visit(e) for e in node["elements"]]
@@ -601,7 +644,7 @@ class JsConverter:
 
         if node["property"]["name"] == "length" and self.unsafe_fixes:
             params = [self.visit(node["object"])]
-            return ast.Call(func=ast.Name(id="len"), args=params)
+            return ast.Call(func=ast.Name(id="len"), args=params, keywords=[])
 
         return ast.Attribute(value=value, attr=node["property"]["name"])
 
@@ -661,8 +704,9 @@ class JsConverter:
             self.prepend_to_parent(
                 ast.FunctionDef(
                     name=func_name,
-                    args=ast.arguments(args=args, defaults=defaults),
+                    args=ast.arguments(posonlyargs=[], args=args, kwonlyargs=[], kw_defaults=[], defaults=defaults),
                     body=self.visit(node_body),
+                    decorator_list=[],
                 )
             )
 
@@ -677,7 +721,13 @@ class JsConverter:
             body = body.value
 
         return ast.Lambda(
-            args=ast.arguments(args=[ast.arg(p["name"]) for p in node["params"]]),
+            args=ast.arguments(
+                posonlyargs=[],
+                args=[ast.arg(p["name"]) for p in node["params"]],
+                kwonlyargs=[],
+                kw_defaults=[],
+                defaults=[],
+            ),
             body=body,
         )
 
@@ -690,8 +740,9 @@ class JsConverter:
             self.prepend_to_parent(
                 ast.FunctionDef(
                     name="local_anonymous_func",
-                    args=ast.arguments(args=args, defaults=defaults),
+                    args=ast.arguments(posonlyargs=[], args=args, kwonlyargs=[], kw_defaults=[], defaults=defaults),
                     body=self.visit(node_body),
+                    decorator_list=[],
                 )
             )
 
@@ -705,7 +756,13 @@ class JsConverter:
             body = body.value
 
         return ast.Lambda(
-            args=ast.arguments(args=[ast.arg(p["name"]) for p in node["params"]]),
+            args=ast.arguments(
+                posonlyargs=[],
+                args=[ast.arg(p["name"]) for p in node["params"]],
+                kwonlyargs=[],
+                kw_defaults=[],
+                defaults=[],
+            ),
             body=body,
         )
 
@@ -740,6 +797,7 @@ class JsConverter:
         return ast.Try(
             body=self.visit(node["block"]),
             handlers=[self.visit(node.get("handler"), [])],
+            orelse=[],
             finalbody=finalbody,
         )
 
@@ -753,7 +811,7 @@ class JsConverter:
     def visit_ThrowStatement(self, node: dict):
         exc = self.visit(node["argument"])
         if node["argument"]["type"] == "Literal":
-            exc = ast.Call(func=ast.Name("Exception"), args=[exc])
+            exc = ast.Call(func=ast.Name("Exception"), args=[exc], keywords=[])
 
         return ast.Raise(exc=exc)
 
@@ -784,6 +842,8 @@ class JsConverter:
             name=node["id"]["name"],
             bases=bases,
             body=self.visit(node["body"]),
+            keywords=[],
+            decorator_list=[],
         )
 
     def visit_ClassBody(self, node: dict):
@@ -810,7 +870,7 @@ class JsConverter:
 
         return ast.FunctionDef(
             name=func_name,
-            args=ast.arguments(args=params, defaults=defaults),
+            args=ast.arguments(posonlyargs=[], args=params, kwonlyargs=[], kw_defaults=[], defaults=defaults),
             body=body,
             decorator_list=decorators,
         )
@@ -819,7 +879,7 @@ class JsConverter:
         return ast.Name(id="self")
 
     def visit_Super(self, _: dict):
-        return ast.Call(func=ast.Name(id="super"))
+        return ast.Call(func=ast.Name(id="super"), args=[], keywords=[])
 
     def visit_TemplateLiteral(self, node: dict):
         if not node["expressions"]:
