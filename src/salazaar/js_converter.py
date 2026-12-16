@@ -11,6 +11,15 @@ def is_typeof(node: dict):
     return node["type"] == "UnaryExpression" and node["operator"] == "typeof"
 
 
+def is_null(node: dict):
+    match node["type"]:
+        case "Literal":
+            return node.get("raw") == "null" or node.get("value", "null") == "null"
+        case "Identifier":
+            return node["name"] in ("null", "undefined")
+    return False
+
+
 operators: dict[str, Any] = {
     "==": ast.Eq(),
     "!=": ast.NotEq(),
@@ -94,6 +103,14 @@ class JsConverter:
         if isinstance(res, list):
             return comments + res
         return comments + [res]
+
+    def visit_expression(self, node: dict) -> Any:
+        """Visits a node in expression context, turning a simple `x = value` into the walrus `x := value`."""
+        if node["type"] == "AssignmentExpression" and node["operator"] == "=" and node["left"]["type"] == "Identifier":
+            return ast.NamedExpr(
+                target=ast.Name(id=node["left"]["name"], ctx=ast.Store()), value=self.visit_expression(node["right"])
+            )
+        return self.visit(node)
 
     def visit_EmptyStatement(self, _: dict):
         return Empty()
@@ -262,11 +279,15 @@ class JsConverter:
     def visit_BinaryExpression(self, node: dict):
         operator_ = node["operator"]
 
-        left = self.visit(node["left"])
-        right = self.visit(node["right"])
+        left = self.visit_expression(node["left"])
+        right = self.visit_expression(node["right"])
 
         if is_typeof(node["left"]) or is_typeof(node["right"]) and operator_ in ("==", "!=", "===", "!=="):
             return self.visit_compare_typeof(node)
+
+        if operator_ in ("==", "!=", "===", "!==") and (is_null(node["left"]) or is_null(node["right"])):
+            op = ast.Is() if operator_ in ("==", "===") else ast.IsNot()
+            return ast.Compare(left=left, ops=[op], comparators=[right])
 
         match operators.get(operator_, operator_):
             case ast.cmpop():
@@ -568,7 +589,7 @@ class JsConverter:
             body = [body]
 
         return ast.If(
-            test=self.visit(node["test"]),
+            test=self.visit_expression(node["test"]),
             body=body,
             orelse=orelse,
         )
@@ -603,7 +624,7 @@ class JsConverter:
             if not isinstance(init, list):
                 init = [init]
         if "test" in node:
-            test = self.visit(node.get("test"))
+            test = self.visit_expression(node["test"])
         if "update" in node:
             update = self.visit(node.get("update"))
 
@@ -663,7 +684,7 @@ class JsConverter:
 
     def visit_WhileStatement(self, node: dict):
         return ast.While(
-            test=self.visit(node["test"]),
+            test=self.visit_expression(node["test"]),
             body=self.visit(node["body"]),
             orelse=[],
         )
@@ -687,7 +708,7 @@ class JsConverter:
 
     def visit_ConditionalExpression(self, node: dict):
         return ast.IfExp(
-            test=self.visit(node["test"]),
+            test=self.visit_expression(node["test"]),
             body=self.visit(node["consequent"]),
             orelse=self.visit(node["alternate"]),
         )

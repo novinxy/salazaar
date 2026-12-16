@@ -128,3 +128,46 @@ elif False:
 else:
     ...
 ```
+
+
+## Test case: if with assignment in condition
+JavaScript:
+```js
+if (match = parser.find(text)) {
+    values.push(match[1])
+}
+```
+
+Python:
+```py
+if (match := parser.find(text)):
+    values.append(match[1])
+```
+
+## Test case: if with assignment compared to null
+JavaScript:
+```js
+if ((match = parser.find(text)) != null) {
+    values.push(match[1])
+}
+```
+
+Python:
+```py
+if (match := parser.find(text)) is not None:
+    values.append(match[1])
+```
+
+## Test case: if with null equality check
+JavaScript:
+```js
+if (value === null) {
+    value = 0
+}
+```
+
+Python:
+```py
+if value is None:
+    value = 0
+```

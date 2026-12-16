@@ -301,3 +301,34 @@ def hello():
             return elem
         tmp = elem
 ```
+
+## Test case: for loop with assignment in condition
+JavaScript:
+```js
+for (var item; item = iterator.next(); ) {
+    process(item)
+}
+```
+
+Python:
+```py
+item = None
+while (item := iterator.next()):
+    process(item)
+```
+
+## Test case: for loop with assignment compared to null in condition
+JavaScript:
+```js
+for (var i = 0; (item = list.get(i)) != null; i++) {
+    process(item)
+}
+```
+
+Python:
+```py
+i = 0
+while (item := list.get(i)) is not None:
+    process(item)
+    i += 1
+```
