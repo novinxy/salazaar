@@ -292,7 +292,8 @@ class JsConverter:
                 keywords=[],
             )
 
-        if callee["type"] == "MemberExpression" and self.unsafe_fixes:
+        # Computed calls like obj[key]() are subscripts in Python; their key is not a method name to rewrite.
+        if callee["type"] == "MemberExpression" and not callee["computed"] and self.unsafe_fixes:
             # JSON functions
             if callee["object"].get("name") == "JSON":
                 if callee["property"]["name"] == "parse":

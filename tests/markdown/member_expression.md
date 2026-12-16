@@ -96,3 +96,150 @@ Python:
 ```py
 grandparent.parent.child.grandchild.greet()
 ```
+
+## Test case: computed member call with string key
+JavaScript:
+```js
+hello["world"]()
+```
+
+Python:
+```py
+hello['world']()
+```
+
+## Test case: computed member call with arguments
+JavaScript:
+```js
+hello["world"]("greet")
+```
+
+Python:
+```py
+hello['world']('greet')
+```
+
+## Test case: computed member call with index
+JavaScript:
+```js
+handlers[0]()
+```
+
+Python:
+```py
+handlers[0]()
+```
+
+## Test case: computed member call with expression key
+JavaScript:
+```js
+hello["get" + name]()
+```
+
+Python:
+```py
+hello['get' + name]()
+```
+
+## Test case: computed member call on call result
+JavaScript:
+```js
+hello()["world"]()
+```
+
+Python:
+```py
+hello()['world']()
+```
+
+## Test case: computed member call as argument
+JavaScript:
+```js
+collection.push(handlers[0]())
+```
+
+Python:
+```py
+collection.append(handlers[0]())
+```
+
+## Test case: computed member call with key variable named like list operation
+JavaScript:
+```js
+handlers[push](value)
+handlers[join](separator)
+handlers[slice](1)
+```
+
+Python:
+```py
+handlers[push](value)
+handlers[join](separator)
+handlers[slice](1)
+```
+
+## Test case: computed member call with key variable named like JSON function
+JavaScript:
+```js
+JSON[parse](text)
+```
+
+Python:
+```py
+JSON[parse](text)
+```
+
+## Test case: computed call with string key named like list operation
+JavaScript:
+```js
+collection["push"](1)
+```
+
+Python:
+```py
+collection['push'](1)
+```
+
+## Test case: computed call with string key named like JSON function
+JavaScript:
+```js
+JSON["parse"](text)
+```
+
+Python:
+```py
+JSON['parse'](text)
+```
+
+## Test case: computed member call with variable key
+JavaScript:
+```js
+handlers[name](value)
+```
+
+Python:
+```py
+handlers[name](value)
+```
+
+## Test case: chained computed member calls
+JavaScript:
+```js
+grid[row][col]()
+```
+
+Python:
+```py
+grid[row][col]()
+```
+
+## Test case: list operation on computed member
+JavaScript:
+```js
+handlers[0].push(1)
+```
+
+Python:
+```py
+handlers[0].append(1)
+```
