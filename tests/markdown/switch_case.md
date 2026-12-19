@@ -81,6 +81,34 @@ match color:
 ```
 
 
+## Test case: multiple cases - no fallthrough on return
+
+JavaScript:
+```js
+function hello() {
+    switch (color) {
+        case "red":
+        case "blue":
+            return true
+        case "yellow":
+            return false
+    }
+}
+```
+
+Python:
+```py
+def hello():
+    match color:
+        case 'red':
+            return True
+        case 'blue':
+            return True
+        case 'yellow':
+            return False
+```
+
+
 ## Test case: switch with expressions
 
 JavaScript:
@@ -125,6 +153,64 @@ match status:
         result = True
     case 'fail':
         result = False
+```
+
+## Test case: default in the middle with fallthrough
+
+JavaScript:
+```js
+switch (value) {
+    case 1:
+        first();
+    default:
+        fallback();
+    case 2:
+        last();
+        break;
+}
+```
+
+Python:
+```py
+match value:
+    case 1:
+        first()
+        fallback()
+        last()
+    case 2:
+        last()
+    case _:
+        fallback()
+        last()
+```
+
+## Test case: continue in switch inside loop
+
+JavaScript:
+```js
+for (const value of values) {
+    switch (value) {
+        case 1:
+            log("one");
+            continue;
+        case 2:
+            log("two");
+            break;
+    }
+    afterSwitch();
+}
+```
+
+Python:
+```py
+for value in values:
+    match value:
+        case 1:
+            log('one')
+            continue
+        case 2:
+            log('two')
+    afterSwitch()
 ```
 
 ## Test case: empty default
