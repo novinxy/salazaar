@@ -821,23 +821,30 @@ class JsConverter:
         cases = []
         for idx, case_ in enumerate(node["cases"]):
             pattern = self.visit(case_.get("test"), ast.Name(id="_"))
-
             all_consequent = itertools.chain.from_iterable(c["consequent"] for c in node["cases"][idx::])
-            all_cases = []
+            all_actions = []
             for stmt in all_consequent:
                 result = self.visit(stmt)
                 if isinstance(result, list):
-                    all_cases.extend(result)
+                    all_actions.extend(result)
                 else:
-                    all_cases.append(result)
+                    all_actions.append(result)
 
-            body = list(itertools.takewhile(lambda c: not isinstance(c, ast.Break), all_cases))
+            body = list(
+                itertools.takewhile(
+                    lambda action: not isinstance(action, (ast.Break, ast.Return, ast.Continue)), all_actions
+                )
+            )
+            return_or_continue = next((c for c in all_actions if isinstance(c, (ast.Return, ast.Continue))), None)
+            if return_or_continue is not None:
+                body.append(return_or_continue)
 
             if body == []:
                 body += [ast.Expr(ast.Constant(value=Ellipsis))]
 
             cases.append(ast.match_case(pattern=pattern, body=body))
 
+        cases = sorted(cases, key=lambda c: isinstance(c.pattern, ast.Name) and c.pattern.id == "_")
         return ast.Match(subject=self.visit(node["discriminant"]), cases=cases)
 
     def visit_TryStatement(self, node: dict):
