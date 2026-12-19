@@ -332,3 +332,33 @@ while (item := list.get(i)) is not None:
     process(item)
     i += 1
 ```
+## Test case: for loop with identifier as init
+JavaScript:
+```js
+function IncreaseLoop()
+{
+  var n = 0;
+  for (n; n < UpperLimit; n++ )
+  {
+    Wait()
+    if(Enabled == true)
+      Click();
+    else
+        Print("Not enabled")
+  }
+}
+```
+
+Python:
+```py
+def IncreaseLoop():
+    n = 0
+    n
+    while n < UpperLimit:
+        Wait()
+        if Enabled == True:
+            Click()
+        else:
+            Print('Not enabled')
+        n += 1
+```

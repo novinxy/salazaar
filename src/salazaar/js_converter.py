@@ -646,6 +646,7 @@ class JsConverter:
             init = self.visit(node.get("init"))
             if not isinstance(init, list):
                 init = [init]
+            init = [ast.Expr(value=i) if isinstance(i, ast.expr) else i for i in init]
         if "test" in node:
             test = self.visit_expression(node["test"])
         if "update" in node:
