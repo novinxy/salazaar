@@ -171,3 +171,54 @@ Python:
 if value is None:
     value = 0
 ```
+
+## Test case: if with post-increment in condition
+JavaScript:
+```js
+if (cnt++ == 100)
+    Log.Error("Was not able to detect");
+```
+
+Python:
+```py
+cnt += 1
+if cnt - 1 == 100:
+    Log.Error('Was not able to detect')
+```
+
+## Test case: else if with post-increment in condition
+JavaScript:
+```js
+if (a) {
+    x()
+} else if (cnt++ == 100) {
+    y()
+}
+```
+
+Python:
+```py
+if a:
+    x()
+else:
+    cnt += 1
+    if cnt - 1 == 100:
+        y()
+```
+
+## Test case: if with post-increment in short-circuited operand
+Note: hoisting changes semantics here - JS increments `cnt` only when `ready` is truthy.
+
+JavaScript:
+```js
+if (ready && cnt++ == 100) {
+    x()
+}
+```
+
+Python:
+```py
+cnt += 1
+if ready and cnt - 1 == 100:
+    x()
+```
