@@ -247,9 +247,10 @@ class JsConverter:
         return ast.Name(id=name)
 
     def visit_ExpressionStatement(self, node: dict):
-        if node["expression"]["type"] in ("CallExpression", "MemberExpression", "BinaryExpression"):
-            return ast.Expr(self.visit(node["expression"]))
-        return self.visit(node["expression"])
+        result = self.visit(node["expression"])
+        if isinstance(result, (ast.expr, RawString)):
+            return ast.Expr(result)
+        return result
 
     def visit_compare_typeof(self, node: dict):
         op = operators.get(node["operator"], None)

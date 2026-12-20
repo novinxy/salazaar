@@ -171,3 +171,25 @@ Python:
 if value is None:
     value = 0
 ```
+
+## Test case: if with bare identifier statement in body
+JavaScript:
+```js
+if (a) {
+    v_NoiseReductionEnabled;
+    Log.Message("enabled");
+} else {
+    v_NoiseReductionDisabled;
+}
+done;
+```
+
+Python:
+```py
+if a:
+    v_NoiseReductionEnabled
+    Log.Message('enabled')
+else:
+    v_NoiseReductionDisabled
+done
+```
