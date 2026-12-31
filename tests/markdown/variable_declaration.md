@@ -137,6 +137,72 @@ Python:
 collection = {'key1': 'value1', 'key2': 'value2'}
 ```
 
+## Test case: objects with unquoted keys
+JavaScript:
+```js
+var collection = {key1: 'value1', key2: 2};
+```
+
+Python:
+```py
+collection = {'key1': 'value1', 'key2': 2}
+```
+
+## Test case: objects with nested unquoted keys
+JavaScript:
+```js
+const obj = {outer: {inner: 1}};
+```
+
+Python:
+```py
+obj = {'outer': {'inner': 1}}
+```
+
+## Test case: objects with shorthand properties
+JavaScript:
+```js
+const obj = {a, b};
+```
+
+Python:
+```py
+obj = {'a': a, 'b': b}
+```
+
+## Test case: objects with computed keys
+JavaScript:
+```js
+const obj = {[key]: 1, [a + b]: 2};
+```
+
+Python:
+```py
+obj = {key: 1, a + b: 2}
+```
+
+## Test case: objects with keyword and builtin keys
+JavaScript:
+```js
+const obj = {null: 1, true: 2, String: 3, class: 4, $foo: 5};
+```
+
+Python:
+```py
+obj = {'null': 1, 'true': 2, 'String': 3, 'class': 4, '$foo': 5}
+```
+
+## Test case: objects with numeric keys
+JavaScript:
+```js
+const obj = {1: 'a', 2.5: 'b'};
+```
+
+Python:
+```py
+obj = {1: 'a', 2.5: 'b'}
+```
+
 ## Test case: list of objects
 JavaScript:
 ```js

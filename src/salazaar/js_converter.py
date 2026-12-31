@@ -505,7 +505,12 @@ class JsConverter:
         return ast.Call(func=func, args=args, keywords=[])
 
     def visit_ObjectExpression(self, node: dict):
-        keys = [self.visit(p["key"]) for p in node["properties"]]
+        keys = [
+            ast.Constant(value=p["key"]["name"])
+            if not p.get("computed") and p["key"]["type"] == "Identifier"
+            else self.visit(p["key"])
+            for p in node["properties"]
+        ]
         values = [self.visit(p["value"]) for p in node["properties"]]
         return ast.Dict(keys=keys, values=values)
 
